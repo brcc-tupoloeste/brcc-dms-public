@@ -1580,6 +1580,7 @@ textarea:focus {
 }
 
 </style>
+<script src="api.js"></script>
 <!-- PDF.js — View-only Pet ID preview -->
 <script
   src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">
@@ -2499,111 +2500,22 @@ function lockAllControls(locked) {
 ============================================================ */
 
 async function apiRequest(action, data = {}) {
-
-  const payload = {
-
-    service: 'mobile_approval',
-
-    data: {
-
-      action: action,
-
-      ...data
-
+  const envelope = await brccRequest('mobile_approval', {...data, action});
+  const result = envelope.result;
+  const decision = action === 'approve_request' ? 'APPROVED' : action === 'reject_request' ? 'REJECTED' : null;
+  if (decision) {
+    const core = result.result;
+    const coreId = core && (core.requestId || core.requestNumber);
+    if (result.success !== true || result.requestId !== data.requestId ||
+        result.source !== data.source || !core || core.success !== true ||
+        coreId !== data.requestId || core.confirmedStatus !== decision) {
+      throw new Error('Decision could not be confirmed. Refresh and verify the stored record before retrying.');
     }
-
-  };
-
-
-  console.log(
-    'BRCC API REQUEST:',
-    JSON.stringify(payload)
-  );
-
-
-  let response;
-
-  try {
-
-    response =
-      await fetch(
-        API_URL,
-        {
-
-          method: 'POST',
-
-          body:
-            JSON.stringify(payload),
-
-          redirect: 'follow'
-
-        }
-      );
-
+  } else if (result.success !== true) {
+    throw new Error('Unable to confirm the server response.');
   }
-  catch (error) {
-
-    console.error(
-      'NETWORK ERROR:',
-      error
-    );
-
-    throw new Error(
-      'Unable to connect to BRCC-DMS server.'
-    );
-
-  }
-
-
-  const responseText =
-    await response.text();
-
-
-  console.log(
-    'API RAW RESPONSE:',
-    responseText
-  );
-
-
-  let result;
-
-  try {
-
-    result =
-      JSON.parse(responseText);
-
-  }
-  catch (error) {
-
-    console.error(
-      'INVALID JSON:',
-      responseText
-    );
-
-    throw new Error(
-      'Invalid server response.'
-    );
-
-  }
-
-
-  if (
-    !result ||
-    result.success !== true
-  ) {
-
-    throw new Error(
-      (result && result.message) ||
-      'Request failed.'
-    );
-
-  }
-
-
-  return result.result || {};
-
+  return result;
 }
-
 
 /* ============================================================
    LOGIN
@@ -2689,10 +2601,7 @@ async function login() {
   }
   catch (error) {
 
-    console.error(
-      'LOGIN ERROR:',
-      error
-    );
+    void 0;
 
 
     showMessage(
@@ -2806,10 +2715,7 @@ async function loadPendingRequests(silent = false) {
       );
 
 
-    console.log(
-      'PENDING REQUEST RESULT:',
-      result
-    );
+    void 0;
 
 
  pendingRequests =
@@ -2852,10 +2758,7 @@ renderRequests(
   }
   catch (error) {
 
-    console.error(
-      'LOAD REQUEST ERROR:',
-      error
-    );
+    void 0;
 
 
     const message =
@@ -3480,7 +3383,7 @@ request.currentDogPhotoFileId
 
           <button
             class="btn btn-primary"
-            onclick="approveRequest('${escapeAttribute(requestId)}')"
+            data-brcc-action="approve"
           >
 
             ✅ Approve
@@ -3490,7 +3393,7 @@ request.currentDogPhotoFileId
 
           <button
             class="btn btn-danger"
-            onclick="openRejectModal('${escapeAttribute(requestId)}')"
+            data-brcc-action="reject"
           >
 
             ❌ Reject
@@ -3503,17 +3406,12 @@ request.currentDogPhotoFileId
       `;
 
 
+      card.querySelector('[data-brcc-action="approve"]').addEventListener('click', () => approveRequest(requestId));
+      card.querySelector('[data-brcc-action="reject"]').addEventListener('click', () => openRejectModal(requestId));
       container.appendChild(card);
 
 
-      console.log(
-        'REQUEST SOURCE DETECTED:',
-        {
-          requestId: requestId,
-          requestSource: requestSource,
-          originalRequest: request
-        }
-      );
+      void 0;
 
     }
   );
@@ -3553,14 +3451,7 @@ async function approveRequest(requestId) {
     getRequestSource(request);
 
 
-  console.log(
-    'APPROVAL REQUEST DATA:',
-    {
-      requestId: requestId,
-      requestSource: requestSource,
-      request: request
-    }
-  );
+  void 0;
 
 
   if (!requestSource) {
@@ -3632,10 +3523,7 @@ async function approveRequest(requestId) {
       );
 
 
-    console.log(
-      'APPROVAL RESULT:',
-      result
-    );
+    void 0;
 
 
     await loadPendingRequests(true);
@@ -3670,10 +3558,7 @@ async function approveRequest(requestId) {
   }
   catch (error) {
 
-    console.error(
-      'APPROVAL ERROR:',
-      error
-    );
+    void 0;
 
 
     const message =
@@ -3900,10 +3785,7 @@ async function confirmReject() {
       );
 
 
-    console.log(
-      'REJECTION RESULT:',
-      result
-    );
+    void 0;
 
 
     selectedRequest = null;
@@ -3941,10 +3823,7 @@ async function confirmReject() {
   }
   catch (error) {
 
-    console.error(
-      'REJECTION ERROR:',
-      error
-    );
+    void 0;
 
 
     const message =
@@ -4014,10 +3893,7 @@ async function logout() {
   }
   catch (error) {
 
-    console.warn(
-      'LOGOUT API ERROR:',
-      error
-    );
+    void 0;
 
   }
   finally {
@@ -4423,10 +4299,7 @@ const matches =
   }
   catch (error) {
 
-    console.error(
-      'SEARCH DOG ERROR:',
-      error
-    );
+    void 0;
 
 
     const message =
@@ -5150,10 +5023,7 @@ if (
   }
   catch (error) {
 
-    console.warn(
-      'PET ID PRELOAD WAIT FAILED:',
-      error
-    );
+    void 0;
 
   }
 
@@ -5215,10 +5085,7 @@ if (
           if preload fails.
         */
 
-        console.warn(
-          'PET ID PRELOAD FAILED:',
-          error
-        );
+        void 0;
 
         return null;
 
@@ -5448,10 +5315,7 @@ async function openPetIdCard(
   }
   catch (error) {
 
-    console.error(
-      'PET ID PREVIEW ERROR:',
-      error
-    );
+    void 0;
 
 
     /*
@@ -5521,7 +5385,7 @@ function openDogMasterlist() {
     document.getElementById('masterlistLoading');
 
   if (!panel) {
-    console.error('dogMasterlistModal not found');
+    void 0;
     return;
   }
 
@@ -5656,10 +5520,7 @@ async function loadDogMasterlist() {
   }
   catch (error) {
 
-    console.error(
-      'DOG MASTERLIST ERROR:',
-      error
-    );
+    void 0;
 
 
     const message =
@@ -6583,10 +6444,7 @@ try {
 
 } catch (error) {
 
-  console.error(
-    'ANDROID MASTERLIST PRINT ERROR:',
-    error
-  );
+  void 0;
 
   alert(
     'Android print error:\n' +
@@ -6665,10 +6523,7 @@ try {
 
   } catch (error) {
 
-    console.error(
-      'DOG MASTERLIST PRINT ERROR:',
-      error
-    );
+    void 0;
 
     alert(
       'Unable to prepare the Dog Masterlist for printing.'
@@ -7018,10 +6873,7 @@ modal.scrollTop = 0;
   }
   catch (error) {
 
-    console.error(
-      'PET ID PREVIEW ERROR:',
-      error
-    );
+    void 0;
 
 
     currentPetIdPdfDataUrl =
@@ -7202,10 +7054,7 @@ AndroidRegistry.printPetId(
 
     } catch (error) {
 
-      console.error(
-        'ANDROID PET ID PRINT ERROR:',
-        error
-      );
+      void 0;
     }
   }
 
@@ -7362,10 +7211,7 @@ AndroidRegistry.printPetId(
 
   } catch (error) {
 
-    console.error(
-      'PET ID PRINT ERROR:',
-      error
-    );
+    void 0;
 
     alert(
       'Unable to print the Pet ID Card.'

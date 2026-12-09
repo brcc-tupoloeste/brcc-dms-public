@@ -14,57 +14,40 @@ const BRCC_API_URL =
 ============================================================ */
 
 async function brccRequest(service, data = {}) {
-  if (!BRCC_API_URL) {
-    throw new Error('BRCC API URL is not configured.');
-  }
-
+  if (!BRCC_API_URL) throw new Error('BRCC API URL is not configured.');
   const serviceName = String(service || '').trim();
-
-  const payload = {
-    service: serviceName,
-    data: data || {}
-  };
-
-  let response;
-
+  const payload = {service: serviceName, data: data || {}};
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 120000);
+  const unknown = 'The operation could not be confirmed. Check the current request status before retrying.';
   try {
-    response = await fetch(BRCC_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify(payload),
-      redirect: 'follow'
-    });
-  } catch (_) {
-    throw new Error('Unable to connect to the BRCC-DMS server.');
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      'BRCC-DMS server returned HTTP ' + response.status + '.'
-    );
-  }
-
-  let result;
-
-  try {
-    result = await response.json();
-  } catch (_) {
-    throw new Error('Invalid server response.');
-  }
-
-  if (!result || typeof result !== 'object') {
-    throw new Error('Empty or invalid response from server.');
-  }
-
-  if (result.success !== true) {
-    throw new Error(
-      result.message || 'BRCC-DMS request failed. Please review your details and try again.'
-    );
-  }
-
-  return result;
+    let response, result;
+    try {
+      response = await fetch(BRCC_API_URL, {
+        method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(payload), redirect: 'follow', signal: controller.signal
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      result = await response.json();
+    } catch (_) { throw new Error(unknown); }
+    if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error(unknown);
+    // Keep the legacy outer response shape. Reject explicit nested failure as well.
+    // Never echo arbitrary backend error strings or sensitive payloads to the UI.
+    const allowed = new Set([
+      'Your admin session has expired. Please login again.', 'Invalid mobile admin session.',
+      'Invalid Admin PIN.', 'Too many login attempts. Please try again later.',
+      'Registry verification failed.', 'Registry verification failed. Check the registry number and owner name.',
+      'Dogs below 3 months must use Puppy Report.', 'Reason for rejection is required.',
+      'Request ID is required.', 'Request source is required.'
+    ]);
+    if (result.success !== true || (result.result && result.result.success === false)) {
+      const message = (result.result && result.result.success === false ? result.result.message : result.message);
+      throw new Error(allowed.has(message) ? message : unknown);
+    }
+    if (result.service && result.service !== serviceName) throw new Error(unknown);
+    if (!result.result || typeof result.result !== 'object' || Array.isArray(result.result)) throw new Error(unknown);
+    return result;
+  } finally { clearTimeout(timeout); }
 }
 
 /* ============================================================

@@ -2449,10 +2449,7 @@ function cropDogPhotoToSquare(
             response.record;
 
 
-          console.log(
-            'VERIFIED COMPLETE RECORD:',
-            verifiedRecord
-          );
+          void 0;
 /* LOAD CURRENT PHOTO THROUGH
    ISOLATED REGISTRY PHOTO SERVICE */
 
@@ -2463,14 +2460,11 @@ await loadCurrentRegisteredDogPhoto(
       'Registry Number'
     ],
     registryNumber
-  )
+  ), ownerName
 );
 
 
-console.log(
-  'VERIFIED RECORD WITH PHOTO DATA:',
-  verifiedRecord
-);
+void 0;
 
           /* RESET UPDATE FIELDS */
 
@@ -2597,10 +2591,7 @@ console.log(
 
         } catch (error) {
 
-          console.error(
-            'VERIFICATION ERROR:',
-            error
-          );
+          void 0;
 
 
           verifiedRecord = null;
@@ -2655,7 +2646,7 @@ console.log(
 ========================================= */
 
 async function loadCurrentRegisteredDogPhoto(
-  registryNumber
+  registryNumber, ownerName
 ) {
 
   try {
@@ -2668,15 +2659,12 @@ async function loadCurrentRegisteredDogPhoto(
         .toUpperCase();
 
 
-    if (!cleanRegistryNumber) {
+    if (!cleanRegistryNumber || !String(ownerName || '').trim()) {
       return false;
     }
 
 
-    console.log(
-      'LOADING CURRENT REGISTRY PHOTO:',
-      cleanRegistryNumber
-    );
+    void 0;
 
 
     const result =
@@ -2684,15 +2672,13 @@ async function loadCurrentRegisteredDogPhoto(
         'registry_photo',
         {
           registryNumber:
-            cleanRegistryNumber
+            cleanRegistryNumber,
+          ownerName: String(ownerName).trim()
         }
       );
 
 
-    console.log(
-      'REGISTRY PHOTO API RESPONSE:',
-      result
-    );
+    void 0;
 
 
     if (
@@ -2700,10 +2686,7 @@ async function loadCurrentRegisteredDogPhoto(
       result.success === false
     ) {
 
-      console.warn(
-        'REGISTRY PHOTO API FAILED:',
-        result
-      );
+      void 0;
 
       return false;
 
@@ -2722,24 +2705,17 @@ async function loadCurrentRegisteredDogPhoto(
       !response.photoDataUrl
     ) {
 
-      console.warn(
-        'NO REGISTRY PHOTO DATA RETURNED'
-      );
+      void 0;
 
       return false;
 
     }
 
 
-    console.log(
-      'REGISTRY PHOTO DATA RECEIVED'
-    );
+    void 0;
 
 
-    console.log(
-      'PHOTO DATA LENGTH:',
-      response.photoDataUrl.length
-    );
+    void 0;
 
 
     /*
@@ -2764,10 +2740,7 @@ async function loadCurrentRegisteredDogPhoto(
   }
   catch (error) {
 
-    console.error(
-      'REGISTRY PHOTO LOAD ERROR:',
-      error
-    );
+    void 0;
 
     return false;
 
@@ -2892,9 +2865,7 @@ async function loadCurrentRegisteredDogPhoto(
 
         if (!verifiedRecord) {
 
-          console.warn(
-            'No verified record available for dog photo display.'
-          );
+          void 0;
 
           return;
 
@@ -2954,9 +2925,7 @@ vaccinationGroup.classList.add('hidden');
       function handleVaccinationUpdate() {
 
         if (!verifiedRecord) {
-          console.warn(
-            'No verified record available for vaccination update.'
-          );
+          void 0;
           return;
         }
 
@@ -3422,9 +3391,7 @@ vaccinationGroup.classList.add('hidden');
           !currentPhotoBox
         ) {
 
-          console.warn(
-            'Dog photo display elements not found.'
-          );
+          void 0;
 
           return;
 
@@ -3433,9 +3400,7 @@ vaccinationGroup.classList.add('hidden');
 
         if (!record) {
 
-          console.warn(
-            'No record provided for dog photo display.'
-          );
+          void 0;
 
           currentDogPhoto.removeAttribute(
             'src'
@@ -3482,31 +3447,16 @@ const photoUrl =
   ).trim();
 
 
-console.log(
-  'DISPLAY DOG PHOTO DATA URL EXISTS:',
-  !!photoDataUrl
-);
+void 0;
 
-console.log(
-  'DISPLAY DOG PHOTO DATA URL LENGTH:',
-  photoDataUrl.length
-);
+void 0;
 
 
-        console.log(
-          'DISPLAY DOG PHOTO RECORD:',
-          record
-        );
+        void 0;
 
-        console.log(
-          'DISPLAY DOG PHOTO FILE ID:',
-          photoFileId
-        );
+        void 0;
 
-        console.log(
-          'DISPLAY DOG PHOTO URL:',
-          photoUrl
-        );
+        void 0;
 
 
         currentPhotoBox.classList.add(
@@ -3517,9 +3467,7 @@ console.log(
         currentDogPhoto.onload =
           function () {
 
-            console.log(
-              'DOG PHOTO LOADED SUCCESSFULLY'
-            );
+            void 0;
 
             currentDogPhoto.classList.remove(
               'hidden'
@@ -3535,10 +3483,7 @@ console.log(
         currentDogPhoto.onerror =
           function () {
 
-            console.warn(
-              'DOG PHOTO FAILED TO LOAD:',
-              currentDogPhoto.src
-            );
+            void 0;
 
             currentDogPhoto.removeAttribute(
               'src'
@@ -3557,9 +3502,7 @@ console.log(
 
 if (photoDataUrl) {
 
-  console.log(
-    'LOADING DOG PHOTO FROM REGISTRY PHOTO SERVICE'
-  );
+  void 0;
 
   currentDogPhoto.src =
     photoDataUrl;
@@ -3578,10 +3521,7 @@ if (photoDataUrl) {
             '&sz=w1000';
 
 
-          console.log(
-            'LOADING DOG PHOTO FROM FILE ID:',
-            imageUrl
-          );
+          void 0;
 
 
           currentDogPhoto.src =
@@ -3602,10 +3542,7 @@ if (photoDataUrl) {
             );
 
 
-          console.log(
-            'LOADING DOG PHOTO FROM URL:',
-            normalizedUrl
-          );
+          void 0;
 
 
           currentDogPhoto.src =
@@ -3618,9 +3555,7 @@ if (photoDataUrl) {
 
         /* NO PHOTO */
 
-        console.log(
-          'NO DOG PHOTO AVAILABLE'
-        );
+        void 0;
 
 
         currentDogPhoto.removeAttribute(
@@ -3881,10 +3816,7 @@ if (photoDataUrl) {
     }
     catch (error) {
 
-      console.error(
-        'PHOTO PROCESSING ERROR:',
-        error
-      );
+      void 0;
 
 
       selectedFileData = '';
@@ -4195,10 +4127,7 @@ if (photoDataUrl) {
             }
 
 
-            console.log(
-              'REGISTRY UPDATE REQUEST:',
-              data
-            );
+            void 0;
 
 
             const result =
@@ -4208,10 +4137,7 @@ if (photoDataUrl) {
               );
 
 
-            console.log(
-              'REGISTRY UPDATE RESULT:',
-              result
-            );
+            void 0;
 
 
             if (
@@ -4236,10 +4162,7 @@ if (photoDataUrl) {
 
           } catch (error) {
 
-            console.error(
-              'REGISTRY UPDATE ERROR:',
-              error
-            );
+            void 0;
 
 
             hideLoading();
