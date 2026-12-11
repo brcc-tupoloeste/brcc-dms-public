@@ -46,6 +46,15 @@ async function brccRequest(service, data = {}) {
     }
     if (result.service && result.service !== serviceName) throw new Error(unknown);
     if (!result.result || typeof result.result !== 'object' || Array.isArray(result.result)) throw new Error(unknown);
+    // A public submission is confirmed only when it includes its stored reference and pending status.
+    const submissionPrefixes = {registration: 'DRR', registry_update: 'RUQ', puppy_report: 'PRQ'};
+    if (Object.prototype.hasOwnProperty.call(submissionPrefixes, serviceName)) {
+      const saved = result.result;
+      const reference = String(saved.requestNumber || '').trim();
+      const prefix = submissionPrefixes[serviceName];
+      if (saved.success !== true || String(saved.status || '').toUpperCase() !== 'PENDING' ||
+          !new RegExp('^' + prefix + '-[0-9]{4}-[0-9]+$').test(reference)) throw new Error(unknown);
+    }
     return result;
   } finally { clearTimeout(timeout); }
 }
