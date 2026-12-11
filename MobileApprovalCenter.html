@@ -2511,6 +2511,15 @@ async function apiRequest(action, data = {}) {
         coreId !== data.requestId || core.confirmedStatus !== decision) {
       throw new Error('Decision could not be confirmed. Refresh and verify the stored record before retrying.');
     }
+  } else if (action === 'dog_masterlist') {
+    // The authenticated legacy masterlist returns data without a success flag.
+    // Accept only its complete read-only response contract, never an explicit failure.
+    if ((result.success !== undefined && result.success !== true) ||
+        !Array.isArray(result.records) || !Array.isArray(result.sitios) ||
+        !Number.isInteger(result.count) || result.count !== result.records.length ||
+        typeof result.selectedSitio !== 'string' || !result.selectedSitio.trim()) {
+      throw new Error('Unable to confirm the server response.');
+    }
   } else if (result.success !== true) {
     throw new Error('Unable to confirm the server response.');
   }
